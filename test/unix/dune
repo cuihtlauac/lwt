@@ -12,7 +12,8 @@
    ocaml_runtime_exc_4
    ocaml_runtime_exc_5
    ocaml_runtime_exc_6
-   set_engine)))
+   set_engine
+   notification_batch)))
 
 (executable
  (name dummy)
@@ -67,3 +68,11 @@
  (name set_engine)
  (libraries lwt lwt.unix)
  (modules set_engine))
+
+; A notification handler that raises does not lose the rest of its batch.
+
+(test
+ (name notification_batch)
+ (package lwt)
+ (modules notification_batch)
+ (libraries lwt.unix))
