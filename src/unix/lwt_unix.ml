@@ -2229,7 +2229,20 @@ let on_signal_full signum handler =
       let actions = Lwt_sequence.create () in
       let notification =
         make_notification (fun () ->
-          Lwt_sequence.iter_l (fun f -> f id signum) actions)
+          (* Every handler runs, even after one that raises. The first
+             exception is raised again once they have all run. *)
+          let first = ref None in
+          Lwt_sequence.iter_l
+            (fun f ->
+               try f id signum
+               with exn when Lwt.Exception_filter.run exn -> (
+                 match !first with
+                 | None -> first := Some (exn, Printexc.get_raw_backtrace ())
+                 | Some _ -> ()))
+            actions;
+          match !first with
+          | None -> ()
+          | Some (exn, bt) -> Printexc.raise_with_backtrace exn bt)
       in
       (try set_signal signum notification
        with exn when Lwt.Exception_filter.run exn ->

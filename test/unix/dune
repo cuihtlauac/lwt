@@ -13,7 +13,8 @@
    ocaml_runtime_exc_5
    ocaml_runtime_exc_6
    set_engine
-   notification_batch)))
+   notification_batch
+   signal_handlers_raise)))
 
 (executable
  (name dummy)
@@ -75,4 +76,15 @@
  (name notification_batch)
  (package lwt)
  (modules notification_batch)
+ (libraries lwt.unix))
+
+; The other handlers of a signal still run when one raises. Uses SIGUSR1 and
+; Unix.alarm, hence not on Windows.
+
+(test
+ (name signal_handlers_raise)
+ (package lwt)
+ (modules signal_handlers_raise)
+ (enabled_if
+  (<> %{os_type} "Win32"))
  (libraries lwt.unix))

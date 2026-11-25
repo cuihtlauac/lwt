@@ -23,7 +23,9 @@
 
   * Lwt_unix: when a notification handler (a signal handler, for example)
     raises, the other notifications received at the same time are no longer
-    lost. They are handled the next time the loop runs. (Vincent Balat)
+    lost. They are handled the next time the loop runs. Likewise, when one
+    handler of a signal raises, the other handlers of that signal still run.
+    (Vincent Balat, Jérôme Vouillon)
 
 ===== 6.1.3 =====
 
