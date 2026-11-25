@@ -12,7 +12,8 @@
    ocaml_runtime_exc_4
    ocaml_runtime_exc_5
    ocaml_runtime_exc_6
-   set_engine)))
+   set_engine
+   fork_pending_notification)))
 
 (executable
  (name dummy)
@@ -67,3 +68,14 @@
  (name set_engine)
  (libraries lwt lwt.unix)
  (modules set_engine))
+
+; A notification pending at a fork reaches the child's loop. Uses fork, hence
+; not on Windows.
+
+(test
+ (name fork_pending_notification)
+ (package lwt)
+ (modules fork_pending_notification)
+ (enabled_if
+  (<> %{os_type} "Win32"))
+ (libraries lwt.unix))

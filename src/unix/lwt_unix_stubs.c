@@ -741,6 +741,17 @@ static int pipe_notification_recv(void) {
   return read(notification_fds[0], &buf, 1);
 }
 
+/* Called once the new descriptor is open. After a fork, the child keeps the
+   buffer, but the wake-up of a notification still pending in it went to the
+   parent's descriptor. Later senders see the buffer non-empty and write none,
+   so the loop would never read it: write one to the new descriptor. No mutex:
+   the child has a single thread here, and a thread of the parent may have
+   held it at the fork. */
+static void wake_up_if_pending(void) {
+  if (notification_index > 0 && notification_send() < 0)
+    uerror("init_notification", Nothing);
+}
+
 value lwt_unix_init_notification(void) {
   switch (notification_mode) {
 #if defined(HAVE_EVENTFD)
@@ -771,6 +782,7 @@ value lwt_unix_init_notification(void) {
     notification_send = eventfd_notification_send;
     notification_recv = eventfd_notification_recv;
     set_close_on_exec(notification_fd);
+    wake_up_if_pending();
     return Val_int(notification_fd);
   }
 #endif
@@ -781,6 +793,7 @@ value lwt_unix_init_notification(void) {
   notification_mode = NOTIFICATION_MODE_PIPE;
   notification_send = pipe_notification_send;
   notification_recv = pipe_notification_recv;
+  wake_up_if_pending();
   return Val_int(notification_fds[0]);
 }
 

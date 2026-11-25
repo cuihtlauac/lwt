@@ -21,6 +21,10 @@
 
   * Make the Lwt.key storage thread-safe.
 
+  * Lwt_unix.fork: a notification still pending at the fork, a job
+    completion or a signal for example, now reaches the child's loop. The
+    child woke up only for the notifications sent after one of its own.
+
 ===== 6.1.3 =====
 
 ====== Changes ======
